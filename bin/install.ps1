@@ -6,6 +6,17 @@
 
 $ErrorActionPreference = 'Stop'
 
+function ConvertTo-BashPath {
+    param([string]$Path)
+    $p = $Path -replace '\\', '/'
+    if ($p -match '^([A-Za-z]):/(.*)$') {
+        $drive = $Matches[1].ToLower()
+        $rest = $Matches[2]
+        $p = "/$drive/$rest"
+    }
+    return $p
+}
+
 function Find-GitBash {
     $candidates = @(
         "$env:ProgramFiles\Git\bin\bash.exe",
@@ -62,19 +73,19 @@ try {
     Write-Host "Downloading install.sh ..."
     Invoke-WebRequest -Uri $url -OutFile $installSh -UseBasicParsing
 
-    # Convert Windows path to a Git-Bash-friendly path (C:\foo -> /c/foo)
-    $scriptPath = $installSh -replace '\\', '/'
-    if ($scriptPath -match '^([A-Za-z]):/(.*)$') {
-        $drive = $Matches[1].ToLower()
-        $rest = $Matches[2]
-        $scriptPath = "/$drive/$rest"
-    }
+    # Convert Windows paths to Git-Bash-friendly paths (C:\foo -> /c/foo)
+    $scriptPath = ConvertTo-BashPath $installSh
+    $cwdBash = ConvertTo-BashPath (Get-Location).Path
 
-    $cwd = (Get-Location).Path
-    Write-Host "Running installer in: $cwd"
+    Write-Host "Running installer in: $cwdBash"
+    Write-Host "Installer script: $scriptPath"
     Write-Host ""
 
-    & $bash -c "cd `"$cwd`" && bash `"$scriptPath`""
+    # Escape single quotes for safe single-quoted bash embedding
+    $cwdEsc = $cwdBash -replace "'", "'\''"
+    $scriptEsc = $scriptPath -replace "'", "'\''"
+
+    & $bash -c "cd '$cwdEsc' && bash '$scriptEsc'"
     $code = $LASTEXITCODE
     if ($code -ne 0) {
         Write-Host ""
