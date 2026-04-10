@@ -4,6 +4,9 @@ All notable changes to ccnest are documented here. Format based on [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+- Windows install via PowerShell (`install.ps1`) and CMD (`install.cmd`).
+
 ## [0.1.0] — 2026-04-10
 
 First public release.

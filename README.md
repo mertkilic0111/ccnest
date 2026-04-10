@@ -29,10 +29,26 @@ Generic security scanners make it worse. They flag `$_POST` as "unsanitized" whe
 
 ## Quick start
 
+**macOS / Linux**
+
 ```bash
 cd your-project
 curl -fsSL https://raw.githubusercontent.com/mertkilic0111/ccnest/main/bin/install.sh | bash
 ```
+
+**Windows (PowerShell or CMD)**
+
+```powershell
+powershell -c "irm https://raw.githubusercontent.com/mertkilic0111/ccnest/main/bin/install.ps1 | iex"
+```
+
+**Windows (CMD shortcut)**
+
+```cmd
+curl -fsSL https://raw.githubusercontent.com/mertkilic0111/ccnest/main/bin/install.cmd -o install.cmd && install.cmd
+```
+
+The Windows installers run `install.sh` through Git Bash, so [Git for Windows](https://git-scm.com/download/win) must be installed.
 
 Then restart Claude Code. That is it.
 
