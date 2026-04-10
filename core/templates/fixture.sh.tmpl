@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+#
+# ccnest fixture — {{HANDLER_NAME}}
+#
+# Five required tests: happy path, edge case, malicious input, missing fields,
+# response shape. No database, no network, no framework bootstrap.
+#
+# Runtime is the project's own: {{RUNTIME}} (php -r | node -e | python3 -c).
+# The handler is loaded via a single-shot script that imports the module,
+# calls the function directly with a constructed payload, and prints the
+# result as a simple status line.
+#
+# Replace every {{PLACEHOLDER}} before use. Rendered by smoke-runner using
+# the handler signature it read from the source file.
+
+set -u
+
+FIXTURE_NAME="{{HANDLER_NAME}}"
+RUNTIME="{{RUNTIME}}"
+HANDLER_PATH="{{HANDLER_PATH}}"
+
+PASS=0
+FAIL=0
+OUT=""
+
+# ---------------------------------------------------------------------------
+# Small helper: run a single test case.
+# Args: label, payload-json, expected ("ok" | "error")
+# ---------------------------------------------------------------------------
+
+run_case() {
+    local label="$1"
+    local payload="$2"
+    local expected="$3"
+
+    local result=""
+    case "${RUNTIME}" in
+        php)
+            result=$(php -r "
+                require_once '${HANDLER_PATH}';
+                \$payload = json_decode('${payload}', true);
+                try {
+                    \$r = {{HANDLER_CALL}}(\$payload);
+                    echo is_array(\$r) ? 'ok' : 'error';
+                } catch (Throwable \$e) {
+                    echo 'error';
+                }
+            " 2>/dev/null)
+            ;;
+        node)
+            result=$(node -e "
+                const h = require('${HANDLER_PATH}');
+                const payload = ${payload};
+                try {
+                    const r = h.{{HANDLER_CALL}}(payload);
+                    console.log(typeof r === 'object' && r !== null ? 'ok' : 'error');
+                } catch (e) {
+                    console.log('error');
+                }
+            " 2>/dev/null)
+            ;;
+        python)
+            result=$(python3 -c "
+import json, sys
+sys.path.insert(0, '.')
+from ${HANDLER_PATH//\//.} import {{HANDLER_CALL}}
+payload = json.loads('${payload}')
+try:
+    r = {{HANDLER_CALL}}(payload)
+    print('ok' if isinstance(r, dict) else 'error')
+except Exception:
+    print('error')
+            " 2>/dev/null)
+            ;;
+    esac
+
+    if [ "${result}" = "${expected}" ]; then
+        OUT="${OUT}  PASS  ${label}\n"
+        PASS=$((PASS + 1))
+    else
+        OUT="${OUT}  FAIL  ${label}  (expected=${expected} got=${result:-<empty>})\n"
+        FAIL=$((FAIL + 1))
+    fi
+}
+
+# ---------------------------------------------------------------------------
+# The five required tests
+# ---------------------------------------------------------------------------
+
+# 1. Happy path — the most common, valid payload
+run_case "happy path" \
+    '{{HAPPY_PAYLOAD}}' \
+    "ok"
+
+# 2. Edge case — valid but on the boundary (empty array, zero amount, etc.)
+run_case "edge case" \
+    '{{EDGE_PAYLOAD}}' \
+    "ok"
+
+# 3. Malicious input — known attack patterns; must be sanitized or rejected
+run_case "malicious input" \
+    '{"name":"<script>alert(1)</script>","id":"1 OR 1=1","path":"../../etc/passwd"}' \
+    "error"
+
+# 4. Missing fields — at least one required field missing
+run_case "missing fields" \
+    '{}' \
+    "error"
+
+# 5. Response shape — a valid payload that must return a well-known shape
+run_case "response shape" \
+    '{{SHAPE_PAYLOAD}}' \
+    "ok"
+
+# ---------------------------------------------------------------------------
+# Report
+# ---------------------------------------------------------------------------
+
+printf "fixture: %s\n" "${FIXTURE_NAME}"
+printf "%b" "${OUT}"
+printf "  total: %d passed, %d failed\n" "${PASS}" "${FAIL}"
+
+[ "${FAIL}" -eq 0 ] && exit 0 || exit 1

@@ -1,0 +1,21 @@
+{
+  "name": "ccnest-mock-js-project",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Minimal Next.js-style project used by ccnest CI.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^14.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "@prisma/client": "^5.0.0"
+  },
+  "devDependencies": {
+    "prisma": "^5.0.0",
+    "typescript": "^5.4.0"
+  }
+}

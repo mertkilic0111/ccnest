@@ -1,0 +1,104 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  shellcheck:
+    name: shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Lint shell scripts
+        run: |
+          set -e
+          shellcheck bin/*.sh
+          shellcheck core/hooks/*.sh
+          shellcheck core/scripts/*.sh
+          shellcheck lang/php/hooks/*.sh
+          shellcheck lang/js/hooks/*.sh
+          shellcheck lang/python/hooks/*.sh
+
+  test-fingerprint:
+    name: fingerprint against mock projects
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run fingerprint on mock-php-project
+        run: |
+          bash bin/fingerprint.sh test/mock-php-project
+          test -f test/mock-php-project/.claude/state/fingerprint.json
+          grep -q '"primary_language": "php"' test/mock-php-project/.claude/state/fingerprint.json
+      - name: Run fingerprint on mock-js-project
+        run: |
+          bash bin/fingerprint.sh test/mock-js-project
+          test -f test/mock-js-project/.claude/state/fingerprint.json
+          grep -q '"primary_language": "js"' test/mock-js-project/.claude/state/fingerprint.json
+      - name: Run fingerprint on mock-python-project
+        run: |
+          bash bin/fingerprint.sh test/mock-python-project
+          test -f test/mock-python-project/.claude/state/fingerprint.json
+          grep -q '"primary_language": "python"' test/mock-python-project/.claude/state/fingerprint.json
+
+  test-install:
+    name: install against mock projects
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install into mock-php-project
+        run: |
+          cp -R . /tmp/ccnest-src
+          cd test/mock-php-project
+          cp -R /tmp/ccnest-src/bin ./bin
+          cp -R /tmp/ccnest-src/core ./core
+          cp -R /tmp/ccnest-src/lang ./lang
+          cp /tmp/ccnest-src/VERSION ./VERSION
+          bash bin/install.sh
+          test -d .claude/agents
+          test -d .claude/hooks
+          test -d .claude/commands
+          test -d .claude/rules
+          test -f .claude/settings.json
+          test -f CLAUDE.md
+          grep -q "<!-- ccnest:start -->" CLAUDE.md
+      - name: Install into mock-js-project
+        run: |
+          cd test/mock-js-project
+          cp -R /tmp/ccnest-src/bin ./bin
+          cp -R /tmp/ccnest-src/core ./core
+          cp -R /tmp/ccnest-src/lang ./lang
+          cp /tmp/ccnest-src/VERSION ./VERSION
+          bash bin/install.sh
+          test -f .claude/settings.json
+      - name: Install into mock-python-project
+        run: |
+          cd test/mock-python-project
+          cp -R /tmp/ccnest-src/bin ./bin
+          cp -R /tmp/ccnest-src/core ./core
+          cp -R /tmp/ccnest-src/lang ./lang
+          cp /tmp/ccnest-src/VERSION ./VERSION
+          bash bin/install.sh
+          test -f .claude/settings.json
+
+  test-doctor:
+    name: doctor against installed mocks
+    runs-on: ubuntu-latest
+    needs: test-install
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run full test harness
+        run: bash test/run-tests.sh
+
+  json-validate:
+    name: validate templates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate settings.json template
+        run: |
+          python3 -c "import json, sys; json.load(open('core/templates/settings.json.tmpl'))"

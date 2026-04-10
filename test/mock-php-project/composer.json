@@ -1,0 +1,13 @@
+{
+  "name": "ccnest/mock-php-project",
+  "description": "Minimal PHP project used by ccnest CI to exercise fingerprint, install, and doctor.",
+  "type": "project",
+  "require": {
+    "php": ">=8.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "App\\": "src/"
+    }
+  }
+}

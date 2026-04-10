@@ -1,0 +1,38 @@
+## ccnest active
+
+This project uses **ccnest** — a portable workflow kit that makes Claude Code
+read before it writes and verify before it ships.
+
+### Before any non-trivial change
+1. Read `.claude/state/project-map.json` — the project's sanitize/auth/db map.
+2. Read `.claude/rules/read-before-write.md` — never invent symbols.
+3. Run `/baseline` on the target files to capture patterns, risks, and a plan.
+4. Do not guess: grep for callers, open the file, confirm the signature.
+
+### After edits
+- `/check` is enforced by a Stop hook. The session cannot end until the auditor
+  has run against `.claude/state/changed-files.log` and set the post-audit flag.
+- Findings above MEDIUM must be resolved before the flag is set.
+
+### Agents you can call
+- `security-scanner` — project-aware 8-check sweep.
+- `auth-checker`    — middleware presence on entry points.
+- `impact-analysis` — blast radius, depth 3.
+- `link-checker`    — verify every import resolves.
+- `duplicate-detector` — find 3+ file repetitions.
+- `smoke-runner`    — execute fixtures, author new ones under `.claude/fixtures/`.
+- `batch-editor`    — reviewed multi-file replacement (dry-run first, always).
+- `fingerprint-agent` — refresh `.claude/state/project-map.json`.
+
+### Commands
+- `/baseline`        — pre-change analysis (read-only).
+- `/check`           — post-change audit (enforced at session end).
+- `/scan [variant]`  — full-tree sweep (`security|auth|impact|duplicate|all`).
+- `/update-ecosystem` — refresh fingerprint + project-map.
+
+### Rules
+- The main session does all editing. Agents report.
+- Do not spawn a subagent from inside an agent. Main agent orchestrates.
+- Use the project's own helpers — names come from `project-map.json`.
+- If `project-map.json` is missing or stale, run `/update-ecosystem` first.
+- Read `.claude/rules/*.md` lazily when the auto-trigger rules ask for it.
