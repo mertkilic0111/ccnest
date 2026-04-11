@@ -86,7 +86,7 @@ Project-specific agents (for example `payment-auditor`, `upload-scanner`) are ge
 
 ## Layer 5 — Commands (orchestration)
 
-Files: `.claude/commands/check.md`, `baseline.md`, `scan.md`, `update-ecosystem.md`.
+Files: `.claude/commands/check.md`, `baseline.md`, `scan.md`, `report.md`, `update-ecosystem.md`.
 
 Commands are slash-invokable workflows. They are the top of the stack: the main Claude session reads the command definition, orchestrates a set of agents in parallel, aggregates the results, and writes the summary.
 
@@ -95,6 +95,7 @@ Commands are slash-invokable workflows. They are the top of the stack: the main 
 | `/baseline` | before editing | Parallel impact + security + auth on target files, plus main-agent data-flow walkthrough. Produces a change plan. |
 | `/check` | after editing | Parallel security + auth + impact on changed files. Sequential fix chain on CRITICAL/HIGH. Marks the post-audit flag. |
 | `/scan [variant]` | manual | Full-tree sweep. Variants: `security`, `auth`, `impact <sym>`, `duplicate`, `all`. |
+| `/report [pdf]` | manual | View or export the latest `/scan` report. |
 | `/update-ecosystem` | manual | Re-runs `fingerprint.sh`, invokes `fingerprint-agent`, diffs, recommends generations. |
 
 Commands are the only layer where parallel agent dispatch happens. Rule 4 (no nested spawn) means the agent _cannot_ dispatch another agent — the main session, acting on a command, is the only dispatcher.

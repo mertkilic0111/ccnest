@@ -90,7 +90,31 @@ Scope: full tree (<n> files)
 
 At the end of the summary, list the top 5 items to fix first, ranked by severity then by fix cost. Do not recommend mass fixes — the user should choose.
 
-### Step 6 — Optional follow-up
+### Step 6 — Persist report
+
+Write the full aggregated result to `.claude/state/scan-report.html` so `/report` can replay it later. Overwrite any previous file — only the latest sweep is kept.
+
+The file must be a standalone HTML document with:
+
+- A frontmatter block at the top containing `generated` (ISO-8601 timestamp), `variant`, and `scope` (file count).
+- One table per severity (`Critical`, `High`, `Medium`, `Info`) with columns `File | Line | Finding | Suggested fix`. Omit empty severities.
+- A `Duplicate clusters` table with columns `Cluster | Files | ~Lines | Extraction suggestion` when the duplicate variant ran.
+- A `Top 5 priorities` ordered list that mirrors Step 5.
+
+Severity headings must be color-coded via inline CSS so the file renders without a stylesheet:
+
+- `Critical` → `#c0392b` (red)
+- `High` → `#e67e22` (orange)
+- `Medium` → `#f1c40f` (yellow)
+- `Info` → `#7f8c8d` (gray)
+
+After writing, print exactly:
+
+```
+Report saved → .claude/state/scan-report.html (use /report to view, /report pdf to export).
+```
+
+### Step 7 — Optional follow-up
 
 If any cluster of findings shares a pattern that could be fixed in one pass, mention `batch-editor` as an option and supply a concrete pattern/replacement pair the user can review.
 

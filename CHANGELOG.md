@@ -6,6 +6,8 @@ All notable changes to ccnest are documented here. Format based on [Keep a Chang
 
 ### Added
 - Windows install via PowerShell (`install.ps1`) and CMD (`install.cmd`).
+- `/scan` now persists its aggregated result as `.claude/state/scan-report.html` — a standalone HTML document with severity-colored tables (Critical/High/Medium/Info), duplicate clusters, and top-5 priorities.
+- `/report` command — read-only viewer for the latest scan report. `/report` renders the HTML inline, `/report pdf` exports `.claude/state/scan-report.pdf` via `wkhtmltopdf` or headless Chromium. Warns when the report is stale relative to `fingerprint.json` or `changed-files.log`.
 
 ## [0.1.0] — 2026-04-10
 

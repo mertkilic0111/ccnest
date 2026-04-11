@@ -113,6 +113,9 @@ No. ccnest is bash plus Claude Code. `python3` is used only if present, for safe
 **Q: Why are the agents so conservative about editing?**
 Every agent is instructed not to modify files directly. They report. The main Claude Code session does the editing. This prevents runaway multi-file changes.
 
+**Q: Can I view a `/scan` result without re-running the sweep?**
+Yes. Every `/scan` writes `.claude/state/scan-report.html`. Run `/report` to replay it inline, or `/report pdf` to export `.claude/state/scan-report.pdf` via `wkhtmltopdf` or headless Chromium. `/report` is read-only and never re-runs any scanner.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

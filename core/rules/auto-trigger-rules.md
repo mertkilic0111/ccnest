@@ -46,6 +46,8 @@ Argument variants:
 - `/scan duplicate` — duplicate-detector across the source tree.
 - `/scan all`      — everything above, in parallel where safe.
 
+After any `/scan` run, the aggregated result is persisted to `.claude/state/scan-report.html`. Remind the user they can replay it with `/report` or export it with `/report pdf` — never re-run the sweep just to view it again.
+
 ## Triggers for `/update-ecosystem`
 
 Run `/update-ecosystem` when:

@@ -55,6 +55,7 @@ When the installer finishes, your project has a `.claude/` subtree that looks li
 │   ├── baseline.md
 │   ├── check.md
 │   ├── scan.md
+│   ├── report.md
 │   └── update-ecosystem.md
 ├── fixtures/                     ← smoke fixtures live here
 ├── hooks/

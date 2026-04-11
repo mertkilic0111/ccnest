@@ -78,7 +78,7 @@ if [ -z "${missing_rules}" ]; then check "5/13 core rules present" 1; else check
 # 6. Required commands
 # ----------------------------------------------------------------------------
 missing_cmds=""
-for c in check baseline scan update-ecosystem; do
+for c in check baseline scan report update-ecosystem; do
     [ -f "${CLAUDE_DIR}/commands/${c}.md" ] || missing_cmds="${missing_cmds} ${c}"
 done
 if [ -z "${missing_cmds}" ]; then check "6/13 commands present" 1; else check "6/13 commands present" 0 "missing:${missing_cmds}"; fi
