@@ -51,9 +51,9 @@ Render `scan-report.html` inline. Preserve the severity tables, duplicate cluste
 
 Convert the HTML to PDF and write it to `.claude/state/scan-report.pdf`. Use the first available tool on the host:
 
-1. `wkhtmltopdf scan-report.html scan-report.pdf`
-2. `chromium --headless --disable-gpu --print-to-pdf=scan-report.pdf scan-report.html`
-3. `google-chrome --headless --disable-gpu --print-to-pdf=scan-report.pdf scan-report.html`
+1. `wkhtmltopdf .claude/state/scan-report.html .claude/state/scan-report.pdf`
+2. `chromium --headless --disable-gpu --print-to-pdf=.claude/state/scan-report.pdf .claude/state/scan-report.html`
+3. `google-chrome --headless --disable-gpu --print-to-pdf=.claude/state/scan-report.pdf .claude/state/scan-report.html`
 
 If none are available, print the list of tools tried and stop — do not fabricate a PDF. On success print:
 
